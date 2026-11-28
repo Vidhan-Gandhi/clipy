@@ -49,6 +49,17 @@ const DSHOW_LEGACY = `[dshow @ 000001] DirectShow video devices (some may be bot
 [dshow @ 000001]     Alternative name "@device_cm_y"
 `;
 
+const DSHOW_MULTI = [
+  '[dshow @ 0000020b8f6f5a40] "Integrated Camera" (video)',
+  '[dshow @ 0000020b8f6f5a40]   Alternative name "@device_pnp_\\\\?\\usb#vid_04f2"',
+  '[dshow @ 0000020b8f6f5a40] "Cam Link 4K" (audio, video)',
+  '[dshow @ 0000020b8f6f5a40] "Capture Card" (video, audio)',
+  '[dshow @ 0000020b8f6f5a40] "Microphone Array (Realtek(R) Audio)" (audio)',
+  '[dshow @ 0000020b8f6f5a40] "Mystery Device" (unknown)',
+  "dummy: Immediate exit requested",
+  "",
+].join("\r\n");
+
 describe("Linux parsers", () => {
   it("reads monitors and the primary flag from xrandr", () => {
     expect(parseXrandrMonitors(XRANDR)).toEqual([
@@ -104,6 +115,10 @@ describe("Windows parsers", () => {
 
   it("reads dshow audio devices in the older sectioned format", () => {
     expect(parseDshowAudioDevices(DSHOW_LEGACY)).toEqual(["Microphone (USB Audio)"]);
+  });
+
+  it("lists dshow devices that offer audio alongside video, with CRLF output", () => {
+    expect(parseDshowAudioDevices(DSHOW_MULTI)).toEqual(["Cam Link 4K", "Capture Card", "Microphone Array (Realtek(R) Audio)"]);
   });
 
   it("reads the screens line, as an array or a single object", () => {
